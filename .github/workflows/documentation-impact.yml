@@ -1,0 +1,26 @@
+name: Documentation impact
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  docs-impact:
+    uses: Topsort/mintlify-docs/.github/workflows/engineering-docs-impact.yml@e48224ae70b8d0c7e1529baf46ef6805e5ead8c5
+    with:
+      review-paths: '^topsort-api-'
+      rules: |
+        [
+          {
+            "topic": "Topsort public OpenAPI specification",
+            "path": "^topsort-api-v[0-9]+\\.ya?ml$",
+            "owner": "@Topsort/public-api",
+            "docs": [
+              "/en/api-reference/introduction",
+              "/en/api-reference/api-changelog"
+            ]
+          }
+        ]
