@@ -843,6 +843,19 @@ components:
         - mobile
       examples:
         - mobile
+    Platform:
+      type: string
+      description: |
+        The platform where the auction runs: your website, your iOS app or your Android app. Use
+        `other` for any other surface. It is independent of `device`, which describes the screen
+        form factor. Optional, it is stored for reporting and does not change the auction result.
+      enum:
+        - web
+        - ios
+        - android
+        - other
+      examples:
+        - ios
     DemandSource:
       type: object
       description: External demand source participating in the auction.
@@ -1064,6 +1077,8 @@ components:
           $ref: "#/components/schemas/Products"
         device:
           $ref: "#/components/schemas/Device"
+        platform:
+          $ref: "#/components/schemas/Platform"
         geoTargeting:
           $ref: "#/components/schemas/GeoTargeting"
         opaqueUserId:
@@ -1136,6 +1151,8 @@ components:
           $ref: "#/components/schemas/SearchQuery"
         device:
           $ref: "#/components/schemas/Device"
+        platform:
+          $ref: "#/components/schemas/Platform"
         geoTargeting:
           $ref: "#/components/schemas/GeoTargeting"
         slotId:
@@ -2322,6 +2339,7 @@ components:
             - invalid_location_cell
             - invalid_opaque_user_id
             - invalid_placement_id
+            - invalid_platform
             - invalid_price_filter_incomplete
             - invalid_price_filter_negative
             - invalid_price_filter_range
