@@ -932,7 +932,7 @@ components:
           description: >
             Attributes used for filtering in `key:value` format. The attribute name and value are
             limited to 40 characters each.
-          maxItems: 5
+          maxItems: 10
           items:
             type: string
             maxLength: 81
