@@ -500,7 +500,7 @@ paths:
         "204":
           description: All events were reported successfully.
         "400":
-          $ref: "#/components/responses/BadRequest"
+          $ref: "#/components/responses/EventsBadRequest"
         "401":
           $ref: "#/components/responses/UnauthorizedError"
   /v2/events/beta/link-users:
@@ -758,6 +758,56 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
+    EventsBadRequest:
+      description: >
+        The request was rejected and no events were recorded. errCode and message describe the first
+        check that failed. failures is ordered by event type, so errCode is not necessarily the code
+        of the first entry. For a schema error, message keeps at most 10 lines and then points at
+        failures, which lists every failed event.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/EventsError"
+          examples:
+            schemaFailures:
+              summary: Schema validation failures
+              value:
+                errCode: bad_request
+                docUrl: https://docs.topsort.com/api-reference/errors
+                message: >
+                  The request could not be parsed. Error was: Key:
+                  'EventsRequest.Impressions[0].OpaqueUserID' Error:Field validation for
+                  'OpaqueUserID' failed on the 'required' tag
+                failures:
+                  - type: impressions
+                    errCode: bad_request
+                    field: opaqueUserId
+                    rule: required
+                    eventIndices: [0, 2]
+                  - type: clicks
+                    errCode: bad_request
+                    field: id
+                    rule: required
+                    eventIndices: [0]
+            semanticFailures:
+              summary: Checks after a body that binds
+              value:
+                errCode: invalid_event_time
+                docUrl: https://docs.topsort.com/api-reference/errors
+                message: At least one event is in the future
+                failures:
+                  - type: impressions
+                    errCode: bad_request
+                    eventIndices: [1]
+                  - type: clicks
+                    errCode: invalid_event_time
+                    eventIndices: [0]
+            notTiedToEvents:
+              summary: Error that cannot be tied to one event
+              value:
+                errCode: invalid_json
+                docUrl: https://docs.topsort.com/api-reference/errors
+                message: The request is not a valid JSON.
   schemas:
     AuctionCategory:
       description:
@@ -2333,6 +2383,7 @@ components:
             - invalid_date_format
             - invalid_demand_source
             - invalid_device
+            - invalid_event_time
             - invalid_event_type
             - invalid_geo_targeting
             - invalid_json
@@ -2345,11 +2396,14 @@ components:
             - invalid_price_filter_range
             - invalid_promotion_type
             - invalid_quality_score
+            - invalid_resolved_bid_id
             - invalid_session
+            - invalid_tbrain_id
             - invalid_travel_category
             - invalid_travel_date_range
             - invalid_travel_type
             - invalid_traveler_type
+            - invalid_use_of_external_campaign_id
             - invalid_video_event_type
             - missing_auctions
             - missing_context
@@ -2396,6 +2450,102 @@ components:
             this field.
           examples:
             - could not find the provided resolved bid id
+    EventsError:
+      description: >
+        Error body of POST /v2/events. It is the shared error object, plus failures when every
+        problem in the validation stage that rejected the request can be tied to a single event.
+      allOf:
+        - $ref: "#/components/schemas/Error"
+        - type: object
+          properties:
+            failures:
+              type: array
+              minItems: 1
+              description: >
+                One entry per problem, with the positions of every event that has it. An event that
+                fails for two reasons appears under both. Entries are ordered by event type:
+                impressions, clicks, purchases, pageviews, renders, videoEvents. Within a type they
+                keep the order the checks found them.
+
+                The list covers only the validation stage that rejected the request. When the body
+                fails to bind, each entry is a schema failure and includes field and rule. Otherwise
+                the later checks are listed, without field or rule: event time on impressions,
+                clicks, purchases, renders and video events; resolvedBidId on impressions, clicks,
+                renders and video events; resolvedBidId set together with externalCampaignId on
+                impressions and clicks; tbrainId and additionalAttribution on impressions and
+                clicks; and, on video events, a resolvedBidId that is not a video bid, an
+                unsupported event type, or a missing errorCode. Page views are listed only for
+                schema failures. A request that fails schema validation does not include the later
+                checks.
+
+                Omitted when a problem cannot be tied to one event, such as malformed JSON, an empty
+                request, or an array over its size limit, so a partial list never looks complete.
+              items:
+                $ref: "#/components/schemas/EventFailure"
+    EventFailure:
+      description: >
+        One reason a POST /v2/events request failed, listed once with every event it applies to.
+      type: object
+      required:
+        - type
+        - errCode
+        - eventIndices
+      properties:
+        type:
+          type: string
+          description: Name of the request array that holds the events.
+          enum:
+            - impressions
+            - clicks
+            - purchases
+            - pageviews
+            - renders
+            - videoEvents
+          examples:
+            - impressions
+        errCode:
+          type: string
+          description: >
+            The reason these events failed. Schema failures and an additionalAttribution without
+            resolvedBidId use bad_request. The other values are the later checks.
+          enum:
+            - bad_request
+            - invalid_event_time
+            - invalid_resolved_bid_id
+            - invalid_tbrain_id
+            - invalid_use_of_external_campaign_id
+            - invalid_video_event_type
+            - missing_video_error_code
+            - non_video_resolved_bid
+          examples:
+            - bad_request
+            - invalid_event_time
+        field:
+          type: string
+          description: >
+            JSON path of the field that failed schema validation, relative to the event, with array
+            indexes written as []. Omitted when the failure is not tied to a single field.
+          examples:
+            - opaqueUserId
+            - placement.categoryIds[]
+        rule:
+          type: string
+          description: >
+            Schema rule the field broke, such as required or min. Omitted when the failure is not
+            tied to a single field.
+          examples:
+            - required
+        eventIndices:
+          type: array
+          description: >
+            Positions of the failed events in the type array, counting from 0, in request order.
+            Event ids are not returned.
+          minItems: 1
+          items:
+            type: integer
+            minimum: 0
+          examples:
+            - [0, 2]
     Placement:
       description: Information about where an ad or product is placed on a page.
       type: object
