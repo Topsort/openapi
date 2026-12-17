@@ -906,6 +906,41 @@ components:
         - other
       examples:
         - ios
+    Segmentation:
+      type: object
+      description: >
+        Real-time segments that apply to products in this auction. Campaigns that target, exclude or
+        boost one of a product's segments use them for that product's bids. This field is optional
+        and requires additional integration and configuration.
+      properties:
+        products:
+          type: object
+          description: >
+            Map from product ID to the IDs of the real-time segments that apply to it. Product IDs
+            and segment IDs can be up to 64 bytes long.
+          minProperties: 1
+          maxProperties: 200
+          propertyNames:
+            type: string
+            minLength: 1
+            maxLength: 64
+          additionalProperties:
+            type: array
+            minItems: 1
+            maxItems: 3
+            items:
+              type: string
+              minLength: 1
+              maxLength: 64
+      required:
+        - products
+      examples:
+        - products:
+            p_PJbnN:
+              - returning
+            p_ojng4:
+              - new
+              - loyal
     DemandSource:
       type: object
       description: External demand source participating in the auction.
@@ -1149,6 +1184,8 @@ components:
             External demand sources participating in the auction. Total bids across all demand
             sources cannot exceed 100. This field is optional and requires additional integration
             and configuration.
+        segmentation:
+          $ref: "#/components/schemas/Segmentation"
       required:
         - type
         - slots
