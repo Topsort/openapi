@@ -1315,9 +1315,6 @@ components:
         variationID:
           type: string
           description: The marketplace's ID for the winning flight's variation.
-        vendorId:
-          $ref: "#/components/schemas/ExternalVendorId"
-          description: The ID of the vendor associated with the winning campaign.
     InteractionObject:
       type: object
       description: Information regarding an organic or non-sponsored event.
