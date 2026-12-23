@@ -2164,7 +2164,7 @@ components:
         Delivery details of a listing for this user at that moment, for example a restaurant in a
         food delivery app. This field is optional, only applies to delivery marketplaces, and
         requires additional integration and configuration. Send the properties you have and leave
-        out the rest.
+        out the rest. Leave out the whole object for users without consent.
       additionalProperties: false
       properties:
         deliveryTimeMinutes:
@@ -2173,10 +2173,12 @@ components:
           exclusiveMinimum: 0
           description: >
             Estimated delivery time for this user, in minutes. Send a single number, not a range.
+            Leave it out if only pickup is available.
           examples:
             - 25
         fulfillmentOptions:
           type: array
+          minItems: 1
           uniqueItems: true
           items:
             type: string
@@ -2192,8 +2194,10 @@ components:
         distanceMeters:
           type: number
           format: double
-          exclusiveMinimum: 0
-          description: Distance between the user and the listing, in meters.
+          minimum: 0
+          description: >
+            Distance between the listing and the delivery address, in meters. A rounded value is
+            enough. Leave it out if you do not know it.
           examples:
             - 1800
         deliveryFee:
@@ -2201,15 +2205,10 @@ components:
           format: double
           minimum: 0
           description: >
-            Delivery fee for this user, in the marketplace currency and in the same unit as
-            `unitPrice` on purchases. Send `0` for free delivery.
+            Delivery fee for this user, in the marketplace currency and in major units, for example
+            `1.99`. Send `0` for free delivery. Leave it out if only pickup is available.
           examples:
             - 1.99
-        promotions:
-          $ref: "#/components/schemas/Promotions"
-          description: >
-            Promotions of the listing available to this user at that moment. Leave it out if you do
-            not know them, and send an empty list if there are none.
       examples:
         - deliveryTimeMinutes: 25
           fulfillmentOptions:
@@ -2217,106 +2216,42 @@ components:
             - pickup
           distanceMeters: 1800
           deliveryFee: 1.99
-          promotions:
-            - type: bundle
-              id: promo_123
     AuctionDelivery:
       title: Auction Delivery
       type: object
       description: >
-        Map from product ID to its delivery details for this user. Each key must be one of the IDs
-        in `products.ids`. Leave out the products without delivery details. This field is optional,
-        only applies to delivery marketplaces, and requires additional integration and
-        configuration.
-      minProperties: 1
-      propertyNames:
-        type: string
-        minLength: 1
-      additionalProperties:
-        $ref: "#/components/schemas/Delivery"
-      examples:
-        - p_PJbnN:
-            deliveryTimeMinutes: 25
-            fulfillmentOptions:
-              - delivery
-              - pickup
-            distanceMeters: 1800
-            deliveryFee: 1.99
-          p_ojng4:
-            deliveryTimeMinutes: 40
-            deliveryFee: 0
-    Promotion:
-      title: Promotion
-      type: object
-      description: >
-        A promotion that applies to a listing, an item or an order. Set `percentOff` or `amountOff`,
-        not both.
-      required:
-        - type
-      additionalProperties: false
+        Delivery details for this user of the products in this auction. Use it only when the auction
+        sends `products`. This field is optional, only applies to delivery marketplaces, and
+        requires additional integration and configuration.
       properties:
-        type:
-          type: string
-          enum:
-            - discount
-            - fulfillment
-            - bundle
-            - other
-          description: |
-            Type of promotion:
-              * `discount`: a lower price on the item or the order.
-              * `fulfillment`: a free or reduced delivery or shipping fee.
-              * `bundle`: buy X get Y, 2-for-1 or multi-buy.
-              * `other`: any other promotion, such as stamp cards.
-          examples:
-            - discount
-        percentOff:
-          type: number
-          format: double
-          exclusiveMinimum: 0
-          maximum: 100
-          description: Percentage taken off the price. Not allowed together with `amountOff`.
-          examples:
-            - 20
-        amountOff:
-          type: number
-          format: double
-          exclusiveMinimum: 0
+        products:
+          type: object
           description: >
-            Amount taken off the price, in the marketplace currency. Not allowed together with
-            `percentOff`.
-          examples:
-            - 10
-        fundedBy:
-          type: string
-          enum:
-            - vendor
-            - marketplace
-          description: Who pays for the promotion.
-          examples:
-            - vendor
-        id:
-          type: string
-          minLength: 1
-          description: >
-            The marketplace's ID of the promotion. Use the same ID on the auction, impression, click
-            and purchase, so the promotion can be followed across them.
-          examples:
-            - promo_123
+            Map from product ID to its delivery details. Each key must be one of the IDs in
+            `products.ids`, and can be up to 64 bytes long. Leave out the products without delivery
+            details.
+          minProperties: 1
+          maxProperties: 500
+          propertyNames:
+            type: string
+            minLength: 1
+            maxLength: 64
+          additionalProperties:
+            $ref: "#/components/schemas/Delivery"
+      required:
+        - products
       examples:
-        - type: discount
-          percentOff: 20
-          fundedBy: vendor
-          id: promo_123
-    Promotions:
-      title: Promotions
-      type: array
-      description: >
-        Promotions that applied for this user at that moment. This field is optional and requires
-        additional integration and configuration.
-      maxItems: 10
-      items:
-        $ref: "#/components/schemas/Promotion"
+        - products:
+            p_PJbnN:
+              deliveryTimeMinutes: 25
+              fulfillmentOptions:
+                - delivery
+                - pickup
+              distanceMeters: 1800
+              deliveryFee: 1.99
+            p_ojng4:
+              deliveryTimeMinutes: 40
+              deliveryFee: 0
     EventEntity:
       type: object
       description: >
@@ -2800,11 +2735,6 @@ components:
             purchase, since purchases with an id that was already received are discarded.
         deviceType:
           $ref: "#/components/schemas/DeviceType"
-        promotions:
-          $ref: "#/components/schemas/Promotions"
-          description: >
-            Promotions applied to the whole order. For a promotion on a single item, use
-            `items[].promotions`.
         channel:
           $ref: "#/components/schemas/ChannelType"
     PurchaseItem:
@@ -2822,9 +2752,6 @@ components:
           minLength: 1
           examples:
             - p_SA0238
-        promotions:
-          $ref: "#/components/schemas/Promotions"
-          description: Promotions applied to this item.
         quantity:
           type: integer
           minimum: 1
