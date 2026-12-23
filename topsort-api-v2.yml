@@ -983,8 +983,6 @@ components:
           $ref: "#/components/schemas/Segmentation"
         delivery:
           $ref: "#/components/schemas/AuctionDelivery"
-        promotions:
-          $ref: "#/components/schemas/AuctionPromotions"
       required:
         - type
         - slots
@@ -2207,6 +2205,11 @@ components:
             `unitPrice` on purchases. Send `0` for free delivery.
           examples:
             - 1.99
+        promotions:
+          $ref: "#/components/schemas/Promotions"
+          description: >
+            Promotions of the listing available to this user at that moment. Leave it out if you do
+            not know them, and send an empty list if there are none.
       examples:
         - deliveryTimeMinutes: 25
           fulfillmentOptions:
@@ -2214,6 +2217,9 @@ components:
             - pickup
           distanceMeters: 1800
           deliveryFee: 1.99
+          promotions:
+            - type: bundle
+              id: promo_123
     AuctionDelivery:
       title: Auction Delivery
       type: object
@@ -2311,23 +2317,6 @@ components:
       maxItems: 10
       items:
         $ref: "#/components/schemas/Promotion"
-    AuctionPromotions:
-      title: Auction Promotions
-      type: object
-      description: >
-        Map from product ID to the promotions available to this user for that product. Each key must
-        be one of the IDs in `products.ids`. This field is optional and requires additional
-        integration and configuration.
-      minProperties: 1
-      propertyNames:
-        type: string
-        minLength: 1
-      additionalProperties:
-        $ref: "#/components/schemas/Promotions"
-      examples:
-        - p_PJbnN:
-            - type: bundle
-              id: promo_123
     EventEntity:
       type: object
       description: >
@@ -2695,8 +2684,6 @@ components:
           $ref: "#/components/schemas/DeviceType"
         delivery:
           $ref: "#/components/schemas/Delivery"
-        promotions:
-          $ref: "#/components/schemas/Promotions"
         channel:
           type: string
           description: Optional. The channel where the event occurred.
@@ -2768,8 +2755,6 @@ components:
           $ref: "#/components/schemas/DeviceType"
         delivery:
           $ref: "#/components/schemas/Delivery"
-        promotions:
-          $ref: "#/components/schemas/Promotions"
         channel:
           type: string
           description: Optional. The channel where the event occurred.
