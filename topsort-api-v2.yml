@@ -981,6 +981,8 @@ components:
             and configuration.
         segmentation:
           $ref: "#/components/schemas/Segmentation"
+        delivery:
+          $ref: "#/components/schemas/AuctionDelivery"
       required:
         - type
         - slots
@@ -2210,6 +2212,31 @@ components:
             - pickup
           distanceMeters: 1800
           deliveryFee: 1.99
+    AuctionDelivery:
+      title: Auction Delivery
+      type: object
+      description: >
+        Map from product ID to its delivery details for this user. Each key must be one of the IDs
+        in `products.ids`. Leave out the products without delivery details. This field is optional,
+        only applies to delivery marketplaces, and requires additional integration and
+        configuration.
+      minProperties: 1
+      propertyNames:
+        type: string
+        minLength: 1
+      additionalProperties:
+        $ref: "#/components/schemas/Delivery"
+      examples:
+        - p_PJbnN:
+            deliveryTimeMinutes: 25
+            fulfillmentOptions:
+              - delivery
+              - pickup
+            distanceMeters: 1800
+            deliveryFee: 1.99
+          p_ojng4:
+            deliveryTimeMinutes: 40
+            deliveryFee: 0
     EventEntity:
       type: object
       description: >
