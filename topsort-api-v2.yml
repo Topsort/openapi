@@ -2242,14 +2242,14 @@ components:
         - products
       examples:
         - products:
-            p_PJbnN:
+            restaurant_1042:
               deliveryTimeMinutes: 25
               fulfillmentOptions:
                 - delivery
                 - pickup
               distanceMeters: 1800
               deliveryFee: 1.99
-            p_ojng4:
+            restaurant_2087:
               deliveryTimeMinutes: 40
               deliveryFee: 0
     EventEntity:
