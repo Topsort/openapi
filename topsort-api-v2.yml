@@ -1734,6 +1734,12 @@ components:
           $ref: "#/components/schemas/OpaqueUserID"
         marketplaceExperimentVariant:
           $ref: "#/components/schemas/MarketplaceExperimentVariant"
+        platform:
+          $ref: "#/components/schemas/Platform"
+          description: >
+            The platform where the auction runs: your website, your iOS app or your Android app. Use
+            `other` for any other surface. Optional, it is stored for reporting and does not change
+            the auction result. It is independent of `travelContext.platform`.
     HotelsTravelProduct:
       description: A hotel product that can participate in a travel auction.
       type: object
@@ -1818,7 +1824,9 @@ components:
         platform:
           type: string
           description: >
-            Platform e.g. "app", "mobile", "web", ... Values longer than 20 characters are ignored.
+            Free text label for the sales channel or brand, e.g. "partner-app" or "website". Values
+            longer than 20 characters are ignored. To report by web, iOS or Android, use the
+            `platform` field of the auction instead.
     HotelsTravelContext:
       description:
         Context information specific to hotel travel auctions. Hotels require both travel dates.
@@ -1870,6 +1878,12 @@ components:
           $ref: "#/components/schemas/OpaqueUserID"
         marketplaceExperimentVariant:
           $ref: "#/components/schemas/MarketplaceExperimentVariant"
+        platform:
+          $ref: "#/components/schemas/Platform"
+          description: >
+            The platform where the auction runs: your website, your iOS app or your Android app. Use
+            `other` for any other surface. Optional, it is stored for reporting and does not change
+            the auction result. It is independent of `travelContext.platform`.
     FlightsTravelProduct:
       description: A flight that can participate in a travel auction.
       type: object
