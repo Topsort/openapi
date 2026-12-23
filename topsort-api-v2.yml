@@ -983,6 +983,8 @@ components:
           $ref: "#/components/schemas/Segmentation"
         delivery:
           $ref: "#/components/schemas/AuctionDelivery"
+        promotions:
+          $ref: "#/components/schemas/AuctionPromotions"
       required:
         - type
         - slots
@@ -2237,6 +2239,95 @@ components:
           p_ojng4:
             deliveryTimeMinutes: 40
             deliveryFee: 0
+    Promotion:
+      title: Promotion
+      type: object
+      description: >
+        A promotion that applies to a listing, an item or an order. Set `percentOff` or `amountOff`,
+        not both.
+      required:
+        - type
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+            - discount
+            - fulfillment
+            - bundle
+            - other
+          description: |
+            Type of promotion:
+              * `discount`: a lower price on the item or the order.
+              * `fulfillment`: a free or reduced delivery or shipping fee.
+              * `bundle`: buy X get Y, 2-for-1 or multi-buy.
+              * `other`: any other promotion, such as stamp cards.
+          examples:
+            - discount
+        percentOff:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          maximum: 100
+          description: Percentage taken off the price. Not allowed together with `amountOff`.
+          examples:
+            - 20
+        amountOff:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          description: >
+            Amount taken off the price, in the marketplace currency. Not allowed together with
+            `percentOff`.
+          examples:
+            - 10
+        fundedBy:
+          type: string
+          enum:
+            - vendor
+            - marketplace
+          description: Who pays for the promotion.
+          examples:
+            - vendor
+        id:
+          type: string
+          minLength: 1
+          description: >
+            The marketplace's ID of the promotion. Use the same ID on the auction, impression, click
+            and purchase, so the promotion can be followed across them.
+          examples:
+            - promo_123
+      examples:
+        - type: discount
+          percentOff: 20
+          fundedBy: vendor
+          id: promo_123
+    Promotions:
+      title: Promotions
+      type: array
+      description: >
+        Promotions that applied for this user at that moment. This field is optional and requires
+        additional integration and configuration.
+      maxItems: 10
+      items:
+        $ref: "#/components/schemas/Promotion"
+    AuctionPromotions:
+      title: Auction Promotions
+      type: object
+      description: >
+        Map from product ID to the promotions available to this user for that product. Each key must
+        be one of the IDs in `products.ids`. This field is optional and requires additional
+        integration and configuration.
+      minProperties: 1
+      propertyNames:
+        type: string
+        minLength: 1
+      additionalProperties:
+        $ref: "#/components/schemas/Promotions"
+      examples:
+        - p_PJbnN:
+            - type: bundle
+              id: promo_123
     EventEntity:
       type: object
       description: >
@@ -2604,6 +2695,8 @@ components:
           $ref: "#/components/schemas/DeviceType"
         delivery:
           $ref: "#/components/schemas/Delivery"
+        promotions:
+          $ref: "#/components/schemas/Promotions"
         channel:
           type: string
           description: Optional. The channel where the event occurred.
@@ -2675,6 +2768,8 @@ components:
           $ref: "#/components/schemas/DeviceType"
         delivery:
           $ref: "#/components/schemas/Delivery"
+        promotions:
+          $ref: "#/components/schemas/Promotions"
         channel:
           type: string
           description: Optional. The channel where the event occurred.
@@ -2720,6 +2815,11 @@ components:
             purchase, since purchases with an id that was already received are discarded.
         deviceType:
           $ref: "#/components/schemas/DeviceType"
+        promotions:
+          $ref: "#/components/schemas/Promotions"
+          description: >
+            Promotions applied to the whole order. For a promotion on a single item, use
+            `items[].promotions`.
         channel:
           $ref: "#/components/schemas/ChannelType"
     PurchaseItem:
@@ -2737,6 +2837,9 @@ components:
           minLength: 1
           examples:
             - p_SA0238
+        promotions:
+          $ref: "#/components/schemas/Promotions"
+          description: Promotions applied to this item.
         quantity:
           type: integer
           minimum: 1
