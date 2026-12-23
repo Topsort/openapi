@@ -2155,6 +2155,61 @@ components:
           minLength: 1
           examples:
             - "blue shoes"
+    Delivery:
+      title: Delivery
+      type: object
+      description: >
+        Delivery details of a listing for this user at that moment, for example a restaurant in a
+        food delivery app. This field is optional, only applies to delivery marketplaces, and
+        requires additional integration and configuration. Send the properties you have and leave
+        out the rest.
+      additionalProperties: false
+      properties:
+        deliveryTimeMinutes:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          description: >
+            Estimated delivery time for this user, in minutes. Send a single number, not a range.
+          examples:
+            - 25
+        fulfillmentOptions:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+              - delivery
+              - pickup
+          description: >
+            How the user can receive the order at that moment. If both options are available,
+            include both.
+          examples:
+            - - delivery
+              - pickup
+        distanceMeters:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+          description: Distance between the user and the listing, in meters.
+          examples:
+            - 1800
+        deliveryFee:
+          type: number
+          format: double
+          minimum: 0
+          description: >
+            Delivery fee for this user, in the marketplace currency and in the same unit as
+            `unitPrice` on purchases. Send `0` for free delivery.
+          examples:
+            - 1.99
+      examples:
+        - deliveryTimeMinutes: 25
+          fulfillmentOptions:
+            - delivery
+            - pickup
+          distanceMeters: 1800
+          deliveryFee: 1.99
     EventEntity:
       type: object
       description: >
@@ -2520,6 +2575,8 @@ components:
           $ref: "#/components/schemas/ExternalVendorId"
         deviceType:
           $ref: "#/components/schemas/DeviceType"
+        delivery:
+          $ref: "#/components/schemas/Delivery"
         channel:
           type: string
           description: Optional. The channel where the event occurred.
@@ -2589,6 +2646,8 @@ components:
           $ref: "#/components/schemas/ExternalVendorId"
         deviceType:
           $ref: "#/components/schemas/DeviceType"
+        delivery:
+          $ref: "#/components/schemas/Delivery"
         channel:
           type: string
           description: Optional. The channel where the event occurred.
