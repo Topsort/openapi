@@ -2662,7 +2662,11 @@ components:
           type: number
           format: double
           exclusiveMinimum: 0
-          description: The price of a single item in the marketplace currency.
+          description: >
+            The price of a single item in the marketplace currency. The value must be greater than
+            0. If the price of one item is 0, the API rejects the full request with a 400 error, and
+            no event in the request is recorded. Do not include free items, such as gifts or
+            samples.
           examples:
             - 12.95
         vendorId:
