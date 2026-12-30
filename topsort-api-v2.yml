@@ -477,7 +477,7 @@ paths:
         For example, on a product page with a carousel of products, you can track impressions and
         clicks related to the carousel
 
-        by including `/carousel` at the end of the `path` field in the `placement` object. This
+        by including `/carousel` at the end of the `pageId` field in the `page` object. This
         allows you to monitor
 
         the performance of carousel products in the [Data
@@ -783,6 +783,14 @@ components:
           examples:
             - category
         value:
+          description: |
+            Detail of the page, depending on its type:
+              * `home`: no value.
+              * `category`: the category ID, or a list of them.
+              * `search`: the search query.
+              * `PDP`: the product ID.
+              * `cart`: the list of product IDs in the cart.
+              * `other`: any value that identifies the page.
           oneOf:
             - type: string
               description: Detail of the page, depending on the type
@@ -791,7 +799,7 @@ components:
             - type: array
               items:
                 type: string
-                description: Only valid for type cart. Items on the cart
+                description: Only valid for types `cart` and `category`.
                 examples:
                   - coffee
                   - cookies
@@ -2098,19 +2106,55 @@ components:
           examples:
             - [0, 2]
     Placement:
-      description: Information about where an ad or product is placed on a page.
+      description: |
+        Information about where an ad or product is placed on a page.
+
+        `path`, `productId`, `categoryIds` and `searchQuery` are deprecated: describe the page with
+        the top-level `page` object instead. `position`, `page` and `pageSize` stay in `placement`.
+
+        | Deprecated | Send instead |
+        | --- | --- |
+        | `placement.path` | `page.pageId` |
+        | `placement.categoryIds` | `page.value` with `page.type` `category` (one ID or a list) |
+        | `placement.searchQuery` | `page.value` with `page.type` `search` |
+        | `placement.productId` | `page.value` with `page.type` `PDP` |
+
+        A category page, before:
+
+        ```json
+        "placement": { "path": "/categories/dairy", "position": 1, "categoryIds": ["9BLIe"] }
+        ```
+
+        After:
+
+        ```json
+        "placement": { "position": 1 },
+        "page": { "type": "category", "pageId": "/categories/dairy", "value": "9BLIe" }
+        ```
+
+        A search page:
+
+        ```json
+        "page": { "type": "search", "pageId": "/search", "value": "blue shoes" }
+        ```
+
+        A product page:
+
+        ```json
+        "page": { "type": "PDP", "pageId": "/products/p_SA0238", "value": "p_SA0238" }
+        ```
       type: object
-      required:
-        - path
       additionalProperties: false
       properties:
         path:
           type: string
+          deprecated: true
           description: >
-            URL path of the page triggering the event. For web apps, this can be obtained in JS
-            using `window.location.pathname`. For mobile apps, use the deep link for the current
-            view, if available. Otherwise, encode the view from which the event occurred in your app
-            as a path-like string (e.g. `/root/categories/:categoryId`).
+            Deprecated: use `page.pageId` instead. URL path of the page triggering the event. For
+            web apps, this can be obtained in JS using `window.location.pathname`. For mobile apps,
+            use the deep link for the current view, if available. Otherwise, encode the view from
+            which the event occurred in your app as a path-like string (e.g.
+            `/root/categories/:categoryId`).
           minLength: 1
           examples:
             - /categories/dairy
@@ -2134,24 +2178,30 @@ components:
             - 15
         productId:
           type: string
+          deprecated: true
           description: >
-            The ID of the product associated to the page in which this event occurred, if
-            applicable. This ID must match the ID provided through the catalog service.
+            Deprecated: use `page.value` with `page.type` set to `PDP` instead. The ID of the
+            product associated to the page in which this event occurred, if applicable. The product
+            the event refers to is identified by `resolvedBidId` or `entity`, not by this field.
           minLength: 1
         categoryIds:
           type: array
           items:
             $ref: "#/components/schemas/CategoryID"
+          deprecated: true
           description: >
-            An array of IDs of the categories associated to the page in which this event occurred,
-            if applicable. These IDs must match the IDs provided through the catalog service.
+            Deprecated: use `page.value` with `page.type` set to `category` instead. An array of
+            IDs of the categories associated to the page in which this event occurred, if
+            applicable.
           minItems: 1
         searchQuery:
           type: string
+          deprecated: true
           description: >
-            The search string provided by the user in the page where this event occurred, if
-            applicable. This search string must match the searchQuery field that was provided in the
-            auction request (if provided).
+            Deprecated: use `page.value` with `page.type` set to `search` instead. The search
+            string provided by the user in the page where this event occurred, if applicable. This
+            search string must match the searchQuery field that was provided in the auction request
+            (if provided).
           minLength: 1
           examples:
             - "blue shoes"
@@ -2276,12 +2326,13 @@ components:
               opaqueUserId: 71303ce0-de89-496d-8270-6434589615e8
               resolvedBidId: WyJiX01mazE1IiwiMTJhNTU4MjgtOGVhZC00Mjk5LTgzMjctY2ViYjAwMmEwZmE4IiwibGlzdGluZ3MiLCJkZWZhdWx0IiwiIl0=
               placement:
-                path: /categories/dairy
                 position: 1
                 page: 1
                 pageSize: 15
-                categoryIds:
-                  - 9BLIe
+              page:
+                type: category
+                pageId: /categories/dairy
+                value: 9BLIe
               deviceType: mobile
               channel: onsite
         - impressions:
@@ -2289,12 +2340,13 @@ components:
               occurredAt: "2019-01-01T12:59:59-05:00"
               opaqueUserId: 71303ce0-de89-496d-8270-6434589615e8
               placement:
-                path: /categories/dairy
                 position: 1
                 page: 1
                 pageSize: 15
-                categoryIds:
-                  - 9BLIe
+              page:
+                type: category
+                pageId: /categories/dairy
+                value: 9BLIe
               resolvedBidId: WyJiX01mazE1IiwiMTJhNTU4MjgtOGVhZC00Mjk5LTgzMjctY2ViYjAwMmEwZmE4IiwibGlzdGluZ3MiLCJkZWZhdWx0IiwiIl0=
               deviceType: mobile
               channel: onsite
@@ -2303,12 +2355,13 @@ components:
               occurredAt: "2019-01-01T13:01:42-05:00"
               opaqueUserId: 71303ce0-de89-496d-8270-6434589615e8
               placement:
-                path: /categories/dairy
                 position: 1
                 page: 1
                 pageSize: 15
-                categoryIds:
-                  - 9BLIe
+              page:
+                type: category
+                pageId: /categories/dairy
+                value: 9BLIe
               resolvedBidId: WyJiX01mazE1IiwiMTJhNTU4MjgtOGVhZC00Mjk5LTgzMjctY2ViYjAwMmEwZmE4IiwibGlzdGluZ3MiLCJkZWZhdWx0IiwiIl0=
               deviceType: mobile
               channel: offsite
@@ -2351,8 +2404,11 @@ components:
               resolvedBidId: WyJiX01mazE1IiwiMTJhNTU4MjgtOGVhZC00Mjk5LTgzMjctY2ViYjAwMmEwZmE4IiwibGlzdGluZ3MiLCJkZWZhdWx0IiwiIl0=
               eventType: firstQuartile
               placement:
-                path: /categories/dairy
                 position: 1
+              page:
+                type: category
+                pageId: /categories/dairy
+                value: 9BLIe
               deviceType: mobile
               channel: onsite
             - id: 9a4f1b3c-6d2e-4c8b-b7a0-3f5e6d7c8b92
